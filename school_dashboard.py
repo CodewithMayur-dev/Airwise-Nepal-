@@ -30,30 +30,30 @@ def render_iqair(location, locations):
     if not api_key:
         st.info("Set IQAIR_API_KEY before starting Streamlit to enable IQAir city data.")
         st.markdown("[Get an IQAir API key](https://dashboard.iqair.com/)")
-    else:
-        try:
-                with st.spinner("Loading IQAir city information…"):
-                    city_data = cached_iqair(*locations[location], api_key)
-            validation = validate_location(location, locations[location], city_data,
-                                         IQAIR_APPROVED_TOLERANCE_KM)
-            if validation["status"] not in ("valid_match", "distance_unverified"):
-                st.warning(f'IQAir location unverified. {validation["explanation"]} AQI omitted.')
-            else:
-                if validation["status"] != "valid_match":
-                    st.warning("City result is provisional. Geographic tolerance has not been approved.")
-                left.metric("US AQI · returned IQAir city", f'{city_data["aqi_us"]:g}')
-                st.write(f'Returned city: {city_data["city"]}, {city_data["country"]}')
-                st.caption(f'Requested region: {location} · Distance from configured point: '
-                           f'{validation["distance_km"]:.1f} km · {validation["status"]}')
-                timestamp = city_data["timestamp"]
-                st.write(f'IQAir update: {timestamp.astimezone(timezone.utc):%d %b %Y %H:%M} UTC')
-                if datetime.now(timezone.utc) - timestamp > pd.Timedelta(hours=3):
-                    st.warning("IQAir's reported update is over three hours old.")
-                st.caption("Source: IQAir / AirVisual. City AQI, not a school measurement. "
-                           "The city endpoint does not establish measurement provenance. "
-                           "US AQI is an index, not a concentration.")
-        except IQAirError as error:
-            st.warning(str(error))
+        return
+    try:
+        with st.spinner("Loading IQAir city information…"):
+            city_data = cached_iqair(*locations[location], api_key)
+        validation = validate_location(location, locations[location], city_data,
+                                       IQAIR_APPROVED_TOLERANCE_KM)
+        if validation["status"] not in ("valid_match", "distance_unverified"):
+            st.warning(f'IQAir location unverified. {validation["explanation"]} AQI omitted.')
+            return
+        if validation["status"] != "valid_match":
+            st.warning("City result is provisional. Geographic tolerance has not been approved.")
+        st.metric("US AQI · returned IQAir city", f'{city_data["aqi_us"]:g}')
+        st.write(f'Returned city: {city_data["city"]}, {city_data["country"]}')
+        st.caption(f'Requested region: {location} · Distance from configured point: '
+                   f'{validation["distance_km"]:.1f} km · {validation["status"]}')
+        timestamp = city_data["timestamp"]
+        st.write(f'IQAir update: {timestamp.astimezone(timezone.utc):%d %b %Y %H:%M} UTC')
+        if datetime.now(timezone.utc) - timestamp > pd.Timedelta(hours=3):
+            st.warning("IQAir's reported update is over three hours old.")
+        st.caption("Source: IQAir / AirVisual. City AQI, not a school measurement. "
+                   "The city endpoint does not establish measurement provenance. "
+                   "US AQI is an index, not a concentration.")
+    except IQAirError as error:
+        st.warning(str(error))
 
 
 def render_dashboard(load_air_quality, locations, pollutants):
