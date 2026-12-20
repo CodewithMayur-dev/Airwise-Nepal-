@@ -1,0 +1,17 @@
+# AIRWISE Nepal — Python backend dependencies
+# Core API layer
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.0
+
+# Persistence (PostgreSQL) — swap the driver for sqlite via DATABASE_URL if needed
+SQLAlchemy==2.0.36
+psycopg[binary]==3.2.3
+
+# Source adapters / analysis
+httpx==0.28.1
+pandas==2.2.3
+
+# Dev / tests
+pytest==8.3.4
